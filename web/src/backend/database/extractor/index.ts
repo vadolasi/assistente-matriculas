@@ -9,9 +9,7 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL
 })
 
-// --- NOVO PARSER INTELIGENTE ---
-// Substitui o split(';') simples.
-// Só quebra a coluna se o ; estiver FORA de aspas.
+// --- PARSER E CLEANERS ---
 function parseCsvLine(line: string): string[] {
     const columns: string[] = [];
     let currentVal = "";
@@ -19,56 +17,39 @@ function parseCsvLine(line: string): string[] {
 
     for (let i = 0; i < line.length; i++) {
         const char = line[i];
-
         if (char === '"') {
             inQuotes = !inQuotes;
-            // Mantemos as aspas no valor para que o validateText/cleanValue
-            // saiba lidar com elas depois, ou podemos incluí-las.
             currentVal += char;
         } else if (char === ';' && !inQuotes) {
-            // Achou um separador REAL
             columns.push(currentVal);
             currentVal = "";
         } else {
             currentVal += char;
         }
     }
-    // Adiciona a última coluna
     columns.push(currentVal);
-    
     return columns;
 }
 
-// --- FUNÇÕES AUXILIARES DE LIMPEZA ---
-
 function cleanValue(val: string | undefined): string {
     if (!val) return "\\N";
-    // Remove aspas do início e fim APENAS se existirem
-    const clean = val.replace(/^"|"$/g, "").trim();
+    // Remove aspas simples ou triplas das pontas
+    const clean = val.replace(/^"+|"+$/g, "").trim();
     return clean === "" ? "\\N" : clean;
 }
 
 function validateInt(val: string): string {
     const cleaned = cleanValue(val);
     if (cleaned === "\\N") return "\\N";
-    
-    // Aceita apenas dígitos e sinal negativo
     if (!/^-?\d+$/.test(cleaned)) return "\\N";
-    
     return cleaned;
 }
 
 function validateText(val: string): string {
     let cleaned = cleanValue(val);
     if (cleaned === "\\N") return "\\N";
-
-    // 1. Substitui aspas duplas internas por simples (evita erro "missing data" no COPY)
-    // Se o CSV usa "" para escapar aspas, transformamos em '
     cleaned = cleaned.replace(/""/g, "'").replace(/"/g, "'");
-
-    // 2. Remove quebras de linha e pipes (|) que quebram o COPY
     cleaned = cleaned.replace(/[\n\r]+/g, " ").replace(/\|/g, "");
-
     return cleaned;
 }
 
@@ -90,92 +71,70 @@ async function importComponentesManual(filePath: string, globalProcessedIds: Set
         conteudo, competencias_habilidades, referencias, ano_programa, periodo_programa,
         modalidade, curso_componente
       )
-      FROM STDIN
-      WITH (FORMAT CSV, DELIMITER "|", NULL "\\N", ENCODING "UTF8")
+      FROM STDIN WITH (FORMAT CSV, DELIMITER "|", NULL "\\N", ENCODING "UTF8")
     `));
 
     const fileStream = fs.createReadStream(filePath, { encoding: 'utf8' });
-    const rl = readline.createInterface({
-      input: fileStream,
-      crlfDelay: Infinity
-    });
+    const rl = readline.createInterface({ input: fileStream, crlfDelay: Infinity });
 
     let lineCount = 0;
     let successCount = 0;
-    let duplicateCount = 0;
+    const globalIds = globalProcessedIds; 
 
     for await (const line of rl) {
         lineCount++;
-
         if (lineCount === 1 && line.includes("id_componente")) continue;
 
-        // --- MUDANÇA PRINCIPAL AQUI ---
-        // Usamos o parser manual em vez de split(';')
         const cols = parseCsvLine(line);
-
-        // Validação mínima
         if (cols.length < 5) continue; 
 
         const id = validateInt(cols[0]);
-        
         if (id === "\\N") continue;
         
-        if (globalProcessedIds.has(id)) {
-            duplicateCount++;
-            continue; 
-        }
-        
-        globalProcessedIds.add(id);
+        if (globalIds.has(id)) continue; 
+        globalIds.add(id);
 
-        // Agora cols[] tem os índices corretos mesmo que haja ; no texto
         const row = [
-            id,                         // 0
-            validateText(cols[1]),      // tipo
-            validateText(cols[2]),      // codigo
-            validateText(cols[3]),      // nivel
-            validateText(cols[4]),      // nome
-            validateText(cols[5]),      // unidade
-            validateInt(cols[6]),       // ch_teorico
-            validateInt(cols[7]),       // ch_pratico
-            validateInt(cols[8]),       // ch_estagio
-            validateInt(cols[9]),       // ch_total
-            validateInt(cols[10]),      // ch_dedicada
-            validateInt(cols[11]),      // ch_ead
-            validateInt(cols[12]),      // cr_max_ead
-            validateText(cols[13]) === "true" ? "true" : "false", // flexivel
-            validateInt(cols[14]),      // qtd_unidades
-            validateText(cols[15]),     // avaliacao
-            validateText(cols[16]),     // equivalencia
-            validateText(cols[17]),     // pre
-            validateText(cols[18]),     // co
-            validateText(cols[19]),     // ementa 
-            validateText(cols[20]),     // bibliografia
-            validateText(cols[21]),     // objetivos
-            validateText(cols[22]),     // conteudo (Agora seguro!)
-            validateText(cols[23]),     // competencias
-            validateText(cols[24]),     // referencias
-            validateInt(cols[25]),      // ano
-            validateInt(cols[26]),      // periodo
-            validateText(cols[27]),     // modalidade
-            validateText(cols[28])      // curso_componente
+            id,                         
+            validateText(cols[1]),      
+            validateText(cols[2]),      
+            validateText(cols[3]),      
+            validateText(cols[4]),      
+            validateText(cols[5]),      
+            validateInt(cols[6]),       
+            validateInt(cols[7]),       
+            validateInt(cols[8]),       
+            validateInt(cols[9]),       
+            validateInt(cols[10]),      
+            validateInt(cols[11]),      
+            validateInt(cols[12]),      
+            validateText(cols[13]) === "true" ? "true" : "false", 
+            validateInt(cols[14]),      
+            validateText(cols[15]),     
+            validateText(cols[16]),     
+            validateText(cols[17]),     
+            validateText(cols[18]),     
+            validateText(cols[19]),     
+            validateText(cols[20]),     
+            validateText(cols[21]),     
+            validateText(cols[22]),     
+            validateText(cols[23]),     
+            validateText(cols[24]),     
+            validateInt(cols[25]),      
+            validateInt(cols[26]),      
+            validateText(cols[27]),     
+            validateText(cols[28])      
         ];
 
-        const copyLine = row.join("|") + "\n";
-
-        const canContinue = stream.write(copyLine);
-        if (!canContinue) {
-            await new Promise(resolve => stream.once('drain', resolve));
-        }
-        
+        const canContinue = stream.write(row.join("|") + "\n");
+        if (!canContinue) await new Promise(resolve => stream.once('drain', resolve));
         successCount++;
     }
 
     stream.end();
-    console.log(`Status ${fileName}: ${successCount} inseridos, ${duplicateCount} duplicatas.`);
-
+    console.log(`Status ${fileName}: ${successCount} inseridos.`);
   } catch (err) {
     console.error(`ERRO CRÍTICO em ${fileName}:`, err);
-    throw err;
   } finally {
     client.release();
     console.timeEnd(`Importação: ${fileName}`)
@@ -183,70 +142,49 @@ async function importComponentesManual(filePath: string, globalProcessedIds: Set
 }
 
 // --- IMPORTAÇÃO DE VÍNCULOS ---
-async function importCurriculoManual(filePath: string, globalProcessedIds: Set<string>) {
+async function importCurriculoManual(filePath: string) {
     const client = await pool.connect();
     const fileName = path.basename(filePath);
-  
     try {
       console.time(`Importação Vínculos`)
       console.log(`\n>>> Iniciando Vínculos: ${fileName}`);
-  
       const stream = client.query(copyFrom(`
-        COPY componente_curriculo (
-          id_curriculo, id_componente, semestre, obrigatorio
-        )
-        FROM STDIN
-        WITH (FORMAT CSV, DELIMITER "|", NULL "\\N", ENCODING "UTF8")
+        COPY componente_curriculo (id_curriculo, id_componente, semestre, obrigatorio)
+        FROM STDIN WITH (FORMAT CSV, DELIMITER "|", NULL "\\N", ENCODING "UTF8")
       `));
-  
       const fileStream = fs.createReadStream(filePath, { encoding: 'utf8' });
       const rl = readline.createInterface({ input: fileStream, crlfDelay: Infinity });
-  
       let lineCount = 0;
       let successCount = 0;
-  
       for await (const line of rl) {
           lineCount++;
           if (lineCount === 1 && line.includes("id_curriculo")) continue;
-  
-          // Vínculos geralmente não têm texto longo com ; , mas usamos o parser por segurança
           const cols = parseCsvLine(line);
           if (cols.length < 5) continue;
+          
+          const rawSem = validateInt(cols[3]);
+          const sem = rawSem === "\\N" ? "\\N" : (parseInt(rawSem, 10) + 1);
 
-          const idComponente = validateInt(cols[2]);
-
-          if (!globalProcessedIds.has(idComponente)) {
-              // Componente não importado, pula esse vínculo
-              continue;
-          }
-  
           const row = [
               validateInt(cols[1]), 
-              idComponente, 
-              validateInt(cols[3]) + 1, 
+              validateInt(cols[2]), 
+              sem, 
               validateText(cols[4]).toUpperCase() === "OBRIGATÓRIO" ? "true" : "false"
           ];
-
           if (row[0] === "\\N" || row[1] === "\\N") continue;
-  
-          const copyLine = row.join("|") + "\n";
-          
-          const canContinue = stream.write(copyLine);
+          const canContinue = stream.write(row.join("|") + "\n");
           if (!canContinue) await new Promise(resolve => stream.once('drain', resolve));
-          
           successCount++;
       }
-  
       stream.end();
       console.log(`Status Vínculos: ${successCount} inseridos.`);
-  
     } catch (err) {
       console.error(`ERRO CRÍTICO em Vínculos:`, err);
     } finally {
       client.release();
       console.timeEnd(`Importação Vínculos`)
     }
-  }
+}
 
 async function runFullImport() {
   const globalProcessedIds = new Set<string>();
@@ -259,15 +197,9 @@ async function runFullImport() {
   console.log("=== INICIANDO IMPORTAÇÃO UNIFICADA ===");
 
   if (fs.existsSync(pathEad)) await importComponentesManual(pathEad, globalProcessedIds);
-  
-  if (fs.existsSync(pathPresencialFixed)) {
-      await importComponentesManual(pathPresencialFixed, globalProcessedIds);
-  } else {
-      console.error("[ERRO] Arquivo FIXED não encontrado! Rode o fix-csv.ts.");
-  }
-
+  if (fs.existsSync(pathPresencialFixed)) await importComponentesManual(pathPresencialFixed, globalProcessedIds);
   if (fs.existsSync(pathSemi)) await importComponentesManual(pathSemi, globalProcessedIds);
-  if (fs.existsSync(pathCurriculo)) await importCurriculoManual(pathCurriculo, globalProcessedIds);
+  if (fs.existsSync(pathCurriculo)) await importCurriculoManual(pathCurriculo);
 
   console.log("\n=== FINALIZADO ===");
   await pool.end();

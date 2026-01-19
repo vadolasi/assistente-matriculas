@@ -4,8 +4,7 @@ import { Redis, type SetCommandOptions } from "@upstash/redis"
 export const exposePlatform = new Elysia()
   .derive({ as: "scoped" }, ({ request }) => {
     if (!request.platform) {
-      console.error("CRITICAL: Platform object is missing from the request in exposePlatform middleware.");
-      // throw new Error("Platform not found on request") // Temporarily disable throw to see if it proceeds or if this is indeed the blocker
+      throw new Error("Platform not found on request")
     }
 
     return {

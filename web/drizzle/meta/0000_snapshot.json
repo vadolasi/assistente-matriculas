@@ -1,5 +1,5 @@
 {
-  "id": "1ef09117-9cba-4327-b079-6c43bf14ddc1",
+  "id": "d11ff8d5-3e34-4879-8292-187e20f4c5a9",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -221,27 +221,239 @@
         }
       },
       "indexes": {},
-      "foreignKeys": {
-        "componente_curriculo_id_componente_componente_id_componente_fk": {
-          "name": "componente_curriculo_id_componente_componente_id_componente_fk",
-          "tableFrom": "componente_curriculo",
-          "tableTo": "componente",
-          "columnsFrom": [
-            "id_componente"
-          ],
-          "columnsTo": [
-            "id_componente"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {
         "componente_curriculo_id_curriculo_id_componente_pk": {
           "name": "componente_curriculo_id_curriculo_id_componente_pk",
           "columns": [
             "id_curriculo",
             "id_componente"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.docentes": {
+      "name": "docentes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cpf": {
+          "name": "cpf",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "situacao": {
+          "name": "situacao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "departamento": {
+          "name": "departamento",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "formacao": {
+          "name": "formacao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_externo": {
+          "name": "is_externo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.turma": {
+      "name": "turma",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "ano": {
+          "name": "ano",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "periodo": {
+          "name": "periodo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "codigo_turma": {
+          "name": "codigo_turma",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id_componente": {
+          "name": "id_componente",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "codigo_componente": {
+          "name": "codigo_componente",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "nome_componente": {
+          "name": "nome_componente",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "descricao_horario": {
+          "name": "descricao_horario",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "local": {
+          "name": "local",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "capacidade_aluno": {
+          "name": "capacidade_aluno",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id_situacao_turma": {
+          "name": "id_situacao_turma",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "subturma": {
+          "name": "subturma",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id_turma_agrupadora": {
+          "name": "id_turma_agrupadora",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "total_solicitacoes": {
+          "name": "total_solicitacoes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.turma_docente": {
+      "name": "turma_docente",
+      "schema": "",
+      "columns": {
+        "id_turma": {
+          "name": "id_turma",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id_docente": {
+          "name": "id_docente",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "turma_docente_id_turma_turma_id_fk": {
+          "name": "turma_docente_id_turma_turma_id_fk",
+          "tableFrom": "turma_docente",
+          "tableTo": "turma",
+          "columnsFrom": [
+            "id_turma"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "turma_docente_id_docente_docentes_id_fk": {
+          "name": "turma_docente_id_docente_docentes_id_fk",
+          "tableFrom": "turma_docente",
+          "tableTo": "docentes",
+          "columnsFrom": [
+            "id_docente"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "turma_docente_id_turma_id_docente_pk": {
+          "name": "turma_docente_id_turma_id_docente_pk",
+          "columns": [
+            "id_turma",
+            "id_docente"
           ]
         }
       },

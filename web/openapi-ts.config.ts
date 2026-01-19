@@ -14,6 +14,14 @@ export default defineConfig([
     output: "src/backend/api/discente"
   },
   {
+    input: "https://api.ufrn.br/docente/v1/v2/api-docs",
+    output: "src/backend/api/docente"
+  },
+  {
+    input: "https://api.ufrn.br/docente-externo/v1/v2/api-docs",
+    output: "src/backend/api/docente-externo"
+  },
+  {
     input: "https://api.ufrn.br/matricula/v1/v2/api-docs",
     output: "src/backend/api/matricula"
   },

@@ -150,7 +150,7 @@ export const componenteRelations = relations(componente, ({ many }) => ({
 export const componenteCurriculo = pgTable("componente_curriculo", {
   idCurriculo: integer("id_curriculo").notNull(),
     // .references(() => curriculo.idCurriculo),
-  idComponente: integer("id_componente").notNull().references(() => componente.idComponente),
+  idComponente: integer("id_componente").notNull(),
   semestre: integer("semestre").notNull(),
   obrigatorio: boolean("obrigatorio").notNull()
 }, (table) => ([
@@ -168,4 +168,77 @@ export const componenteCurriculoRelations = relations(componenteCurriculo, ({ on
     fields: [componenteCurriculo.idComponente],
     references: [componente.idComponente]
   })
+}))
+
+export const docentes = pgTable("docentes", {
+  id: integer("id").primaryKey(), // Agora é o ID do SIGAA
+
+  nome: text("nome").notNull(),
+  cpf: text("cpf"),
+  email: text("email"),
+  situacao: text("situacao"),
+  departamento: text("departamento"), // Lotação/Unidade
+  formacao: text("formacao"),
+  
+  isExterno: boolean("is_externo").default(false).notNull(),
+})
+
+export const turma = pgTable("turma", {
+  id: integer("id").primaryKey(), // id-turma do SIGAA
+  
+  ano: integer("ano"),
+  periodo: integer("periodo"),
+  
+  codigoTurma: text("codigo_turma"),
+  
+  idComponente: integer("id_componente").notNull(),
+    // .references(() => componente.idComponente), // Pode falhar se não tivermos todos os componentes
+  
+  codigoComponente: text("codigo_componente"),
+  nomeComponente: text("nome_componente"),
+  
+  descricaoHorario: text("descricao_horario"),
+  
+  local: text("local"),
+  
+  capacidadeAluno: integer("capacidade_aluno"),
+  
+  idSituacaoTurma: integer("id_situacao_turma"),
+  
+  subturma: boolean("subturma"),
+  idTurmaAgrupadora: integer("id_turma_agrupadora"),
+  
+  tipo: integer("tipo"),
+  
+  totalSolicitacoes: integer("total_solicitacoes").default(0),
+})
+
+export const turmaRelations = relations(turma, ({ one, many }) => ({
+  componente: one(componente, {
+    fields: [turma.idComponente],
+    references: [componente.idComponente]
+  }),
+  docentes: many(turmaDocente)
+}))
+
+export const turmaDocente = pgTable("turma_docente", {
+  idTurma: integer("id_turma").notNull().references(() => turma.id),
+  idDocente: integer("id_docente").notNull().references(() => docentes.id),
+}, (t) => ([
+  primaryKey({ columns: [t.idTurma, t.idDocente] })
+]))
+
+export const turmaDocenteRelations = relations(turmaDocente, ({ one }) => ({
+  turma: one(turma, {
+    fields: [turmaDocente.idTurma],
+    references: [turma.id]
+  }),
+  docente: one(docentes, {
+    fields: [turmaDocente.idDocente],
+    references: [docentes.id]
+  })
+}))
+
+export const docentesRelations = relations(docentes, ({ many }) => ({
+  turmas: many(turmaDocente)
 }))

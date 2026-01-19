@@ -11,11 +11,6 @@ import { getUserData, getUserVinculos } from "../user/service"
 const unauthenticatedAuthController = new Elysia()
   .use(exposePlatform)
   .get("/login", ({ cookie: { oauth_state }, platform }) => {
-    if (!platform || !platform.env) {
-      console.error("Login Error: Platform or Env is missing", { platform })
-      return new Response("Configuration Error: Platform environment is missing.", { status: 500 })
-    }
-
     const { env } = platform
     const state = generateState()
     const ufrnAuth = getAuthClient(env)
@@ -39,12 +34,6 @@ const unauthenticatedAuthController = new Elysia()
   })
   .get("/callback", async ({ query, cookie: { oauth_state, session_token, id_vinculo }, set, platform }) => {
     const { code, state } = query
-
-    if (!platform || !platform.env) {
-      console.error("Callback Error: Platform or Env is missing", { platform })
-      set.status = 500
-      return "Configuration Error: Platform environment is missing."
-    }
 
     if (!code || !state || state !== oauth_state.value) {
       set.status = 400

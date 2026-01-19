@@ -141,8 +141,8 @@
 					<!-- Turmas Selecionadas -->
 					{#each turmasSelecionadas as turma}
 						{@const isBeingReplaced = turmaEmHover && 
-												  turmaEmHover['id-componente'] === turma['id-componente'] && 
-												  turmaEmHover['id-turma'] !== turma['id-turma']}
+												  turmaEmHover.idComponente === turma.idComponente && 
+												  turmaEmHover.idTurma !== turma.idTurma}
 						
 						{#each turma.horarios as horario}
 							{#if horario.diasSemana.includes(diaSemana) && isAtivoNaData(horario.vigenciaInicio, horario.vigenciaFim, viewDate)}
@@ -156,7 +156,7 @@
 									 class:text-base-content={isBeingReplaced}
 									 style={getStyle(horario.horaInicio, horario.horaFim)}>
 									
-									<div class="font-bold text-[9px] truncate">{turma["codigo-componente"]}</div>
+									<div class="font-bold text-[9px] truncate">{turma.codigoComponente}</div>
 									{#if isBeingReplaced}
 										<div class="text-[8px] font-black text-error uppercase mt-1">Sairá</div>
 									{/if}
@@ -167,13 +167,13 @@
 
 					<!-- Turma em Hover (Preview) -->
 					{#if turmaEmHover}
-						{@const isAlreadySelected = turmasSelecionadas.some(t => t['id-turma'] === turmaEmHover['id-turma'])}
+						{@const isAlreadySelected = turmasSelecionadas.some(t => t.idTurma === turmaEmHover.idTurma)}
 						{#if !isAlreadySelected}
 							{#each turmaEmHover.horarios as horario}
 								{#if horario.diasSemana.includes(diaSemana) && isAtivoNaData(horario.vigenciaInicio, horario.vigenciaFim, viewDate)}
 									<div class="bg-secondary/90 border-2 border-dashed border-secondary text-secondary-content text-[10px] p-1 rounded z-20 pointer-events-none flex flex-col items-center justify-center font-bold shadow-xl animate-pulse"
 										 style={getStyle(horario.horaInicio, horario.horaFim)}>
-										<span class="truncate w-full text-center">{turmaEmHover["codigo-componente"]}</span>
+										<span class="truncate w-full text-center">{turmaEmHover.codigoComponente}</span>
 										<span class="text-[7px] uppercase tracking-tighter opacity-80">Preview</span>
 									</div>
 								{/if}

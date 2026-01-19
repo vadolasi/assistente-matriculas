@@ -1,5 +1,3 @@
-import type { TurmaDto } from "../backend/api/turma"
-
 export type HorarioNormalizado = {
   diasSemana: number[]
   horaInicio: string
@@ -8,6 +6,17 @@ export type HorarioNormalizado = {
   vigenciaFim: Date
 }
 
-export type TurmaWithNormalizedSchedule = TurmaDto & {
+export type DocenteResumo = {
+  id: number
+  nome: string
+}
+
+export type TurmaWithNormalizedSchedule = {
+  idTurma: number
+  codigoTurma: string
+  idComponente: number
+  codigoComponente: string
+  nomeComponente: string
+  docentes: DocenteResumo[]
   horarios: HorarioNormalizado[]
 }

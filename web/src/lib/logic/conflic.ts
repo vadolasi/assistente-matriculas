@@ -12,10 +12,10 @@ export function verificarConflito(
 ): { temConflito: boolean; conflitaCom?: string } {
 	for (const selecionada of listaTurmasSelecionadas) {
 		// Ignora se for a mesma turma (comparação por ID)
-		if (turmaA['id-turma'] === selecionada['id-turma']) continue;
+		if (turmaA.idTurma === selecionada.idTurma) continue;
 		
 		// Ignora se for do mesmo componente (já tratado pela lógica de seleção única)
-		if (turmaA['id-componente'] === selecionada['id-componente']) continue;
+		if (turmaA.idComponente === selecionada.idComponente) continue;
 
 		if (!turmaA.horarios || !Array.isArray(turmaA.horarios)) continue;
 		if (!selecionada.horarios || !Array.isArray(selecionada.horarios)) continue;
@@ -39,7 +39,7 @@ export function verificarConflito(
 				const endS = timeToMin(hS.horaFim);
 
 				if (startA < endS && endA > startS) {
-					return { temConflito: true, conflitaCom: selecionada['codigo-turma'] }; // Retorna quem causou
+					return { temConflito: true, conflitaCom: selecionada.nomeComponente }; // Retorna quem causou
 				}
 			}
 		}

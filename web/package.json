@@ -18,7 +18,6 @@
 		"deploy": "dotenv -- bun run build && wrangler deploy",
 		"cf-typegen": "wrangler types ./src/worker-configuration.d.ts",
 		"database:generate": "drizzle-kit generate --dialect=postgresql --schema=./src/backend/database/schema.ts",
-		"database:migrate": "wrangler d1 migrations apply save-db",
 		"database:populate": "dotenv -- bun ./src/backend/database/extractor/index.ts"
 	},
 	"devDependencies": {
@@ -74,6 +73,7 @@
 		"elysia": "^1.4.22",
 		"msgpackr": "^1.11.8",
 		"p-limit": "^7.2.0",
+		"p-queue": "^9.1.0",
 		"postgres": "^3.4.8"
 	}
 }

@@ -39,6 +39,41 @@ CREATE TABLE "componente_curriculo" (
 	CONSTRAINT "componente_curriculo_id_curriculo_id_componente_pk" PRIMARY KEY("id_curriculo","id_componente")
 );
 --> statement-breakpoint
+CREATE TABLE "docentes" (
+	"id" integer PRIMARY KEY NOT NULL,
+	"nome" text NOT NULL,
+	"cpf" text,
+	"email" text,
+	"situacao" text,
+	"departamento" text,
+	"formacao" text,
+	"is_externo" boolean DEFAULT false NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "turma" (
+	"id" integer PRIMARY KEY NOT NULL,
+	"ano" integer,
+	"periodo" integer,
+	"codigo_turma" text,
+	"id_componente" integer NOT NULL,
+	"codigo_componente" text,
+	"nome_componente" text,
+	"descricao_horario" text,
+	"local" text,
+	"capacidade_aluno" integer,
+	"id_situacao_turma" integer,
+	"subturma" boolean,
+	"id_turma_agrupadora" integer,
+	"tipo" integer,
+	"total_solicitacoes" integer DEFAULT 0
+);
+--> statement-breakpoint
+CREATE TABLE "turma_docente" (
+	"id_turma" integer NOT NULL,
+	"id_docente" integer NOT NULL,
+	CONSTRAINT "turma_docente_id_turma_id_docente_pk" PRIMARY KEY("id_turma","id_docente")
+);
+--> statement-breakpoint
 CREATE TABLE "user" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"sigaaId" integer NOT NULL,
@@ -51,4 +86,5 @@ CREATE TABLE "user" (
 	CONSTRAINT "user_email_unique" UNIQUE("email")
 );
 --> statement-breakpoint
-ALTER TABLE "componente_curriculo" ADD CONSTRAINT "componente_curriculo_id_componente_componente_id_componente_fk" FOREIGN KEY ("id_componente") REFERENCES "public"."componente"("id_componente") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "turma_docente" ADD CONSTRAINT "turma_docente_id_turma_turma_id_fk" FOREIGN KEY ("id_turma") REFERENCES "public"."turma"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "turma_docente" ADD CONSTRAINT "turma_docente_id_docente_docentes_id_fk" FOREIGN KEY ("id_docente") REFERENCES "public"."docentes"("id") ON DELETE no action ON UPDATE no action;
