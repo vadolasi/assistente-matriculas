@@ -1,0 +1,346 @@
+{
+  "id": "1ef09117-9cba-4327-b079-6c43bf14ddc1",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.componente": {
+      "name": "componente",
+      "schema": "",
+      "columns": {
+        "id_componente": {
+          "name": "id_componente",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tipo_componente": {
+          "name": "tipo_componente",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "codigo": {
+          "name": "codigo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "nivel": {
+          "name": "nivel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "unidade_responsavel": {
+          "name": "unidade_responsavel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ch_teorico": {
+          "name": "ch_teorico",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ch_pratico": {
+          "name": "ch_pratico",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ch_estagio": {
+          "name": "ch_estagio",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ch_total": {
+          "name": "ch_total",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ch_dedicada_docente": {
+          "name": "ch_dedicada_docente",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ch_ead": {
+          "name": "ch_ead",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cr_max_ead": {
+          "name": "cr_max_ead",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "permite_horario_flexivel": {
+          "name": "permite_horario_flexivel",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "qtd_unidades": {
+          "name": "qtd_unidades",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "procedimentos_avaliacao": {
+          "name": "procedimentos_avaliacao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "equivalencia": {
+          "name": "equivalencia",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pre_requisito": {
+          "name": "pre_requisito",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "co_requisito": {
+          "name": "co_requisito",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ementa": {
+          "name": "ementa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bibliografia": {
+          "name": "bibliografia",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "objetivos": {
+          "name": "objetivos",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "conteudo": {
+          "name": "conteudo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "competencias_habilidades": {
+          "name": "competencias_habilidades",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "referencias": {
+          "name": "referencias",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ano_programa": {
+          "name": "ano_programa",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "periodo_programa": {
+          "name": "periodo_programa",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "modalidade": {
+          "name": "modalidade",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "curso_componente": {
+          "name": "curso_componente",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.componente_curriculo": {
+      "name": "componente_curriculo",
+      "schema": "",
+      "columns": {
+        "id_curriculo": {
+          "name": "id_curriculo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id_componente": {
+          "name": "id_componente",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "semestre": {
+          "name": "semestre",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "obrigatorio": {
+          "name": "obrigatorio",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "componente_curriculo_id_componente_componente_id_componente_fk": {
+          "name": "componente_curriculo_id_componente_componente_id_componente_fk",
+          "tableFrom": "componente_curriculo",
+          "tableTo": "componente",
+          "columnsFrom": [
+            "id_componente"
+          ],
+          "columnsTo": [
+            "id_componente"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "componente_curriculo_id_curriculo_id_componente_pk": {
+          "name": "componente_curriculo_id_curriculo_id_componente_pk",
+          "columns": [
+            "id_curriculo",
+            "id_componente"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.user": {
+      "name": "user",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "sigaaId": {
+          "name": "sigaaId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "role",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'user'"
+        },
+        "sigaaAccessToken": {
+          "name": "sigaaAccessToken",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sigaaRefreshToken": {
+          "name": "sigaaRefreshToken",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sigaaTokenExpiresAt": {
+          "name": "sigaaTokenExpiresAt",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "user_sigaaId_unique": {
+          "name": "user_sigaaId_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "sigaaId"
+          ]
+        },
+        "user_email_unique": {
+          "name": "user_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.role": {
+      "name": "role",
+      "schema": "public",
+      "values": [
+        "admin",
+        "user"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

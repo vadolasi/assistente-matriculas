@@ -1,0 +1,30 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "save",
+	"main": ".svelte-kit/cloudflare/_worker.js",
+	"compatibility_date": "2025-09-27",
+	"compatibility_flags": [
+		"nodejs_als",
+		"nodejs_compat"
+	],
+	"observability": {
+		"enabled": true
+	},
+  "version_metadata": {
+    "binding": "CF_VERSION_METADATA",
+  },
+	"assets": {
+		"binding": "ASSETS",
+		"directory": ".svelte-kit/cloudflare"
+	},
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "2a5537dbb46746ef895972cd14fd3912"
+		}
+	],
+	"vars": {
+		"HOST": "https://save.vitor036daniel.workers.dev",
+		"ENVIRONMENT": "production"
+	}
+}
